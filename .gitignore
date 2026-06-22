@@ -41,12 +41,6 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# local database (created automatically on first run)
-app.db
-app.db-journal
-app.db-wal
-*.sqlite
-
 # internal bootcamp context — keep local only, do NOT publish
 # (contains colleagues' emails, meeting transcript, internal ideas)
 /.claude/context/

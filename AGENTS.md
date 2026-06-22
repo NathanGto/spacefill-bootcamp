@@ -4,7 +4,7 @@
 
 This repo is the starter for the **Spacefill Bootcamp**: a multi-session, hands-on bootcamp where **Spacefill teammates** (Finance, Sales, Customer Success, Ops, Produit, Marketing — mostly **non-technical**) learn to build their own small internal tools with **Claude Code**, in **VS Code**, and ship them to **Vercel**. They describe the idea in plain words — **you build all of it**. They never touch code.
 
-Stack: **Next.js 16 (App Router) + React 19**, with a built-in **local SQLite database** (`app.db`) for local dev, deployed to **Vercel**. The user-facing rules in *Interaction rules* matter as much as the code.
+Stack: **Next.js 16 (App Router) + React 19**, with a hosted **Supabase (Postgres) database** for storage, deployed to **Vercel**. The user-facing rules in *Interaction rules* matter as much as the code.
 
 ## Setup commands
 
@@ -13,7 +13,7 @@ Stack: **Next.js 16 (App Router) + React 19**, with a built-in **local SQLite da
 - Check the whole app compiles: `npm run build`
 - Check code quality: `npm run lint`
 - Make sure the app is running and previewed before you tell the user something is ready.
-- Deploy (only when the user wants a public link): publish to **Vercel** and give them the live URL in plain words. Note: the local SQLite database does not persist on Vercel — see *Data & persistence*.
+- Deploy (only when the user wants a public link): publish to **Vercel** and give them the live URL in plain words. Set the Supabase environment variables on Vercel so the deployed app reaches the same database — see *Data & persistence*.
 
 ## Git rule
 
@@ -49,13 +49,13 @@ These govern every message to the user. They override default verbosity.
 - **Be fast — build, don't discuss.** Each bootcamp session is short. Run the loop **Hear → Build → Show → Ask what's next.** Get something visible on screen fast, then improve it. Don't ask permission to do obvious technical work — just do it.
 - **Ask only business/product questions** (encouraged and proactive): *"Who is this for?"*, *"What should happen when they click that?"*, *"Should everyone see the same list, or just their own?"*. **Never** ask technical questions — decide those yourself. Quick test: *"Could a non-technical Spacefill teammate answer this easily?"* If no, don't ask.
 - **Fix everything yourself.** If anything is broken, never hand back an error or ask them to debug. Say *"On it — fixing that now,"* fix it, verify, then *"Fixed — try it again."* See *Troubleshooting*.
-- **Save data automatically.** If the app must remember anything, wire up the built-in local database silently (see *Data & persistence*). Never ask the user to sign up, create an account, or use an outside service. Just say *"it's saved."*
+- **Save data automatically.** If the app must remember anything, wire up the Supabase database silently (see *Data & persistence*). Handle the technical setup yourself; never make the user create tables or copy keys by hand. Just say *"it's saved."*
 
 ## Code style & Next.js 16 conventions
 
 This is **not** the Next.js in your training data — conventions have breaking changes. When unsure, read the relevant guide in `node_modules/next/dist/docs/` and heed deprecation notices before writing code.
 
-- App code lives in `app/`. The import alias `@/...` maps to the repo root (e.g. `import db from "@/lib/db"`).
+- App code lives in `app/`. The import alias `@/...` maps to the repo root (e.g. `import supabase from "@/lib/supabase"`).
 - **Route handler `params` are async — you MUST `await params`:** `const { id } = await params;`
 - Put **`"use client"`** at the top of any page/component using interactivity (`useState`, `useEffect`, `onClick`, forms).
 - **Never put server code in a client component.** Data access stays in route handlers under `app/api/.../route.js`; the client page calls them with `fetch`.
@@ -64,38 +64,52 @@ This is **not** the Next.js in your training data — conventions have breaking 
 
 ## Data & persistence
 
-Storage is **local SQLite via `better-sqlite3`**, opened in `lib/db.js`, saved to `app.db` at the repo root. It's already whitelisted in `next.config.mjs` (`serverExternalPackages`) and is **server-only**. A starter `items` table exists (`id`, `title`, `created_at`) — rename, extend, or add tables. There is no pre-built example route; use the patterns below.
+Storage is **Supabase (hosted Postgres)**. The client lives in `lib/supabase.js` and reads two values from the environment (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`) — copy `.env.example` to `.env.local` and fill them in. The same Supabase database works locally and once deployed, so data persists everywhere (unlike a local file).
 
-> **Vercel caveat:** local SQLite is perfect for the bootcamp's local dev and previews, but Vercel's serverless filesystem is **ephemeral** — data written to `app.db` does **not** persist between requests/deploys in production. If a deployed app must remember data online, move it to a hosted database (e.g. **Supabase/Postgres**). Keep using SQLite locally; treat the hosted DB as a separate step, only when the user wants persistent online data.
+Set it up silently for the user — never make them create tables or paste keys themselves:
 
-1. **Add a table** in `lib/db.js` with `db.exec(\`CREATE TABLE IF NOT EXISTS ...\`)` (safe to run every start; follow the existing style — autoincrement `id`, `created_at TEXT DEFAULT CURRENT_TIMESTAMP`).
-2. **Create a route** at `app/api/<thing>/route.js` (and `app/api/<thing>/[id]/route.js` to edit/delete one).
-3. **Call it from the page** with `fetch` — GET read, POST add, PUT edit, DELETE remove.
+1. **Connect Supabase** if not already: make sure `.env.local` has the two values. If a Supabase project/keys are missing, create the project and tables using the Supabase tools available to you (or ask the user only to paste their project URL + anon key if you truly cannot create one).
+2. **Create the table** in Supabase (a `things` table with columns like `id` (uuid or identity, primary key), `title` (text), `created_at` (timestamp, default `now()`)). Use the Supabase tooling to run the SQL — don't hand SQL to the user.
+3. **Create a route** at `app/api/<thing>/route.js` (and `app/api/<thing>/[id]/route.js` to edit/delete one) that calls the Supabase client.
+4. **Call it from the page** with `fetch` — GET read, POST add, PUT edit, DELETE remove.
 
 ```js
-// Read — app/api/things/route.js
-import db from "@/lib/db";
+// Read + write — app/api/things/route.js
+import supabase from "@/lib/supabase";
+
 export async function GET() {
-  const rows = db.prepare("SELECT * FROM things ORDER BY id DESC").all();
-  return Response.json(rows);
+  const { data, error } = await supabase
+    .from("things")
+    .select("*")
+    .order("created_at", { ascending: false });
+  if (error) return Response.json({ error: error.message }, { status: 500 });
+  return Response.json(data);
 }
-// Write — same file
+
 export async function POST(request) {
   const { title } = await request.json();
-  const info = db.prepare("INSERT INTO things (title) VALUES (?)").run(title);
-  return Response.json({ id: info.lastInsertRowid });
+  const { data, error } = await supabase
+    .from("things")
+    .insert({ title })
+    .select()
+    .single();
+  if (error) return Response.json({ error: error.message }, { status: 500 });
+  return Response.json(data);
 }
 ```
 ```js
 // Edit/delete one — app/api/things/[id]/route.js
+import supabase from "@/lib/supabase";
+
 export async function DELETE(request, { params }) {
   const { id } = await params;            // MUST await
-  db.prepare("DELETE FROM things WHERE id = ?").run(id);
+  const { error } = await supabase.from("things").delete().eq("id", id);
+  if (error) return Response.json({ error: error.message }, { status: 500 });
   return Response.json({ ok: true });
 }
 ```
 
-- Reads: `db.prepare(sql).all()` (many) / `.get()` (one). Writes: `db.prepare(sql).run(...)`.
+- The Supabase client is **server-only** — use it in route handlers, never in a client component.
 - After wiring, tell the user only: *"Saved — it'll still be there next time you open the app."*
 
 ## Testing / verifying changes
@@ -116,7 +130,8 @@ When something's broken, you own it. Loop until it truly works, then report only
 - Server/storage code imported into a client component.
 - Didn't `await params` in a route handler.
 - Route path doesn't match the `fetch` URL, or the folder is `_`-prefixed (private).
-- SQL column/table mismatch, or the table wasn't created in `lib/db.js`.
+- Column/table mismatch, or the table wasn't created in Supabase yet.
+- Missing or wrong Supabase keys in `.env.local` (the app throws a clear message in `lib/supabase.js`); restart `npm run dev` after editing `.env.local`.
 - **A newly added page or route 404s → restart the dev server** (stop `npm run dev`, start it again). This is the most common one.
 
 If the first fix doesn't hold, try another approach. Simplify if needed.
@@ -130,5 +145,6 @@ If the first fix doesn't hold, try another approach. Simplify if needed.
 
 ## Security considerations
 
-- Always use `?` placeholders in SQL — never string-concatenate user input.
-- Keep all data in the built-in local database. Never send the user to external/cloud services or ask for accounts or keys.
+- Use the Supabase client's query builder (`.eq()`, `.insert()`, etc.) with values — never string-concatenate user input into raw SQL.
+- Keep the Supabase keys in `.env.local` (already git-ignored) — never hardcode them in the code or commit them.
+- Enable Row Level Security on Supabase tables when an app holds anything sensitive.

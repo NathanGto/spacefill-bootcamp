@@ -12,7 +12,7 @@
 
 [![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)](https://nextjs.org)
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev)
-[![SQLite](https://img.shields.io/badge/Local%20Database-SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org)
+[![Supabase](https://img.shields.io/badge/Database-Supabase-3ECF8E?logo=supabase&logoColor=white)](https://supabase.com)
 [![Vercel](https://img.shields.io/badge/Deploy-Vercel-000000?logo=vercel&logoColor=white)](https://vercel.com)
 [![Status](https://img.shields.io/badge/status-ready%20to%20build-1BD292)](#-quick-start)
 
@@ -51,7 +51,7 @@ Résultat : on ouvre le projet et on crée en **quelques minutes**, pas après u
 |---|---|
 | 🧑‍💼 **Un·e participant·e Spacefill** | Décris ton idée en mots simples. C'est tout. |
 | 🤝 **Un·e helper / organisateur·rice** | Vérifie que la machine est prête et débloque la technique. |
-| 🛠️ **Un·e dev curieux·se** | Explore un starter minimal et moderne Next.js + base locale. |
+| 🛠️ **Un·e dev curieux·se** | Explore un starter minimal et moderne Next.js + Supabase. |
 
 ---
 
@@ -80,7 +80,7 @@ Quand tu veux partager ton app avec un lien public :
 2. Connecte le dépôt à **Vercel** (import du projet) — Vercel détecte Next.js automatiquement.
 3. Récupère ton lien public et partage-le.
 
-> **À savoir :** la base de données locale (`app.db`) est parfaite pour le dev et les aperçus locaux, mais elle **ne persiste pas** sur Vercel (système de fichiers éphémère). Si une app en ligne doit *mémoriser* des données durablement, il faut une base hébergée (ex. **Supabase**) — c'est une étape séparée. L'assistant te le signalera le moment venu.
+> **À savoir :** les données sont stockées dans **Supabase** (base de données hébergée). Pense à renseigner les deux valeurs de connexion Supabase dans les réglages de ton projet Vercel pour que l'app en ligne utilise la même base. L'assistant s'en occupe pour toi.
 
 ---
 
@@ -89,7 +89,7 @@ Quand tu veux partager ton app avec un lien public :
 Tout est déjà prêt — rien à configurer.
 
 - ⚡ **Next.js 16 + React 19** (App Router) — le framework web moderne qui propulse l'app.
-- 💾 **Base de données locale intégrée** — tout ce que ton app doit retenir est sauvegardé automatiquement dans un fichier `app.db`. **Pas de comptes, pas de cloud, pas de configuration.** Définie dans `lib/db.js`.
+- 💾 **Base de données Supabase intégrée** — tout ce que ton app doit retenir est sauvegardé automatiquement et reste disponible en ligne. Connexion gérée dans `lib/supabase.js`. L'assistant branche tout pour toi.
 - 🎨 **Une page d'accueil propre** (`app/page.js`) — ta toile de départ, remplacée par ce que tu construis.
 - 🧠 **Des skills de projet** qui voyagent avec le dossier (`.claude/skills`) :
   - **`/givemeideas`** — un menu d'idées d'app pour démarrer (puise dans les vraies idées du bootcamp).
@@ -125,7 +125,7 @@ Tu décris une idée  →  L'assistant la construit  →  Ça s'affiche  →  «
 
 - L'assistant tourne en boucle **Écouter → Construire → Montrer → Demander la suite**, en affichant vite quelque chose, puis en l'améliorant.
 - Il parle **en mots simples** — pas de jargon — et corrige ce qui casse sans te renvoyer d'erreur.
-- Les données sont sauvegardées **silencieusement et localement**. Si ton app doit retenir quelque chose, elle le retient.
+- Les données sont sauvegardées **silencieusement dans Supabase**. Si ton app doit retenir quelque chose, elle le retient — en local comme en ligne.
 
 ---
 
@@ -150,13 +150,13 @@ Tu décris une idée  →  L'assistant la construit  →  Ça s'affiche  →  «
 │   ├── layout.js        # La coquille partagée des pages
 │   └── globals.css      # Le style
 ├── lib/
-│   └── db.js            # Base de données locale (la mémoire de ton app)
+│   └── supabase.js      # Connexion à la base de données (la mémoire de ton app)
 ├── .claude/
 │   ├── skills/          # /givemeideas, /spacefill-ui-design, /diagnostic-*, /kickoff…
 │   └── context/         # Contexte du bootcamp (idées, cadrage, notes setup)
 ├── public/              # Images et fichiers statiques (logo Spacefill)
-├── AGENTS.md            # Le playbook complet de l'assistant
-└── app.db               # Tes données sauvegardées (créé automatiquement)
+├── .env.example         # Modèle pour tes clés Supabase (copier en .env.local)
+└── AGENTS.md            # Le playbook complet de l'assistant
 ```
 
 ---
