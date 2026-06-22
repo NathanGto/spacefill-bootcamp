@@ -12,8 +12,7 @@ Open the Spacefill Bootcamp slides in the participant's browser
 and always give them the clickable link in the chat.
 
 The slides link is:
-https://VOTRE-URL-SLIDES-SPACEFILL
-<!-- TODO: replace with the real Spacefill bootcamp slides URL -->
+https://spacefill-slides.vercel.app
 
 Rules:
 - Keep it short and non-technical.
@@ -23,10 +22,10 @@ Rules:
 
 Workflow:
 1. Try to open the slides automatically in the default browser:
-   - On Windows: run `start "" "https://VOTRE-URL-SLIDES-SPACEFILL"`.
-   - On Mac: run `open "https://VOTRE-URL-SLIDES-SPACEFILL"`.
+   - On Windows: run `start "" "https://spacefill-slides.vercel.app"`.
+   - On Mac: run `open "https://spacefill-slides.vercel.app"`.
    - If a browser/preview tool is available, you may use it to open the page instead.
 2. Whether or not step 1 worked, always send the link in the chat:
-   `Here are the slides: [Open the slides](https://VOTRE-URL-SLIDES-SPACEFILL)`
+   `Here are the slides: [Open the slides](https://spacefill-slides.vercel.app)`
 3. If the automatic open did not work, add one plain sentence:
    `If it didn't open on its own, just click the link above.`
